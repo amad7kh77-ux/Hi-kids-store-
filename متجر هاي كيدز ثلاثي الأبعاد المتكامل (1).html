@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>هاي كيدز | HI KIDS — متجر ملابس الأطفال والشباب ثلاثي الأبعاد</title>
+
+  <!-- Google Fonts: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { cairo: ['Cairo', 'sans-serif'] },
+          colors: {
+            crimson: { 400: '#F87171', 500: '#DC2626', 600: '#B91C1C', 700: '#991B1B' },
+            gold: { 300: '#F3D066', 400: '#E5C158', 500: '#D4AF37', 600: '#B28E23', 700: '#8A6A0F' },
+            ink: '#0A0A0A',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Three.js (r128) via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <style>
+    :root {
+      --bg-primary: #FFFFFF;
+      --bg-secondary: #F8F9FA;
+      --text-primary: #0A0A0A;
+      --accent-red: #DC2626;
+      --accent-gold: #D4AF37;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, var(--accent-red), var(--accent-gold));
+      border-radius: 999px;
+    }
+
+    /* Glass Navbar */
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(212, 175, 55, 0.42);
+      box-shadow: 0 12px 32px rgba(10, 10, 10, 0.08);
+    }
+
+    /* Product Cards with 3D Tilt */
+    .product-card {
+      background: linear-gradient(145deg, #FFFFFF, #F8F9FA);
+      border: 1px solid rgba(10, 10, 10, 0.08);
+      box-shadow: 0 10px 28px rgba(10, 10, 10, 0.05);
+      transform-style: preserve-3d;
+      transition: transform 0.2s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+    .product-card:hover {
+      border-color: var(--accent-gold);
+      box-shadow: 0 20px 44px -12px rgba(220, 38, 38, 0.16), 0 0 0 1px rgba(212, 175, 55, 0.55);
+    }
+
+    /* Metallic Gold Text */
+    .gold-gradient-text {
+      background: linear-gradient(120deg, #8A6A0F 0%, #D4AF37 45%, #B28E23 80%, #7C5E0A 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: goldShine 5s linear infinite;
+    }
+    @keyframes goldShine { to { background-position: 200% center; } }
+
+    /* Signature Red + Gold Button */
+    .red-gold-btn {
+      background: linear-gradient(135deg, var(--accent-red) 0%, #991B1B 100%);
+      color: #FFFFFF;
+      border: 1px solid rgba(212, 175, 55, 0.58);
+      box-shadow: 0 10px 24px rgba(220, 38, 38, 0.24);
+    }
+    .red-gold-btn:hover {
+      filter: brightness(1.07);
+      box-shadow: 0 14px 30px rgba(220, 38, 38, 0.34), 0 0 0 1px rgba(212, 175, 55, 0.9);
+    }
+
+    /* Soft Ambient Glows */
+    .ambient-glow {
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(110px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* 3D Ring Carousel */
+    .carousel-scene {
+      perspective: 1600px;
+      perspective-origin: 50% 48%;
+      touch-action: pan-y;
+      user-select: none;
+    }
+    .carousel-ring {
+      position: relative;
+      width: 220px;
+      height: 310px;
+      transform-style: preserve-3d;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: grab;
+    }
+    .carousel-ring.dragging { transition: none; cursor: grabbing; }
+    @media (min-width: 768px) {
+      .carousel-ring { width: 255px; height: 345px; }
+    }
+    .carousel-item {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      border-radius: 1.5rem;
+      overflow: hidden;
+      background: #FFFFFF;
+      border: 1px solid rgba(212, 175, 55, 0.42);
+      box-shadow: 0 20px 42px rgba(10, 10, 10, 0.14);
+    }
+    .carousel-item:hover { border-color: var(--accent-gold); }
+
+    /* Filter & Admin Tabs */
+    .filter-btn {
+      background: #F3F4F6;
+      color: #0A0A0A;
+      border-color: #E5E7EB;
+    }
+    .filter-btn.active {
+      background: linear-gradient(135deg, var(--accent-red), #991B1B);
+      color: #FFFFFF;
+      border-color: var(--accent-gold);
+      box-shadow: 0 8px 18px rgba(220, 38, 38, 0.25);
+    }
+    .admin-tab-btn {
+      background: #F3F4F6;
+      color: #0A0A0A;
+      border-color: #E5E7EB;
+    }
+    .admin-tab-btn.active {
+      background: rgba(212, 175, 55, 0.2);
+      color: #8A6A0F;
+      border-color: rgba(212, 175, 55, 0.85);
+    }
+
+    /* CSS 3D Card inside Modal */
+    .css3d-stage { perspective: 1200px; }
+    .css3d-card {
+      transform-style: preserve-3d;
+      transition: transform 0.12s linear;
+    }
+    .css3d-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .css3d-back { transform: rotateY(180deg); }
+
+    #hero-canvas-container canvas,
+    #modal-3d-viewport canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+    #modal-3d-viewport { cursor: grab; touch-action: none; }
+    #modal-3d-viewport:active { cursor: grabbing; }
+
+    /* Preloader */
+    #preloader { transition: opacity 0.45s ease, visibility 0.45s ease; }
+    #preloader.hidden-loader { opacity: 0; visibility: hidden; pointer-events: none; }
+  </style>
+</head>
+<body class="bg-white text-ink antialiased selection:bg-crimson-500 selection:text-white">
+
+  <!-- Preloader -->
+  <div id="preloader" class="fixed inset-0 z-[300] flex flex-col items-center justify-center bg-white">
+    <div class="relative w-20 h-20 mb-4 flex items-center justify-center">
+      <div class="absolute inset-0 rounded-full border-2 border-zinc-200"></div>
+      <div class="absolute inset-0 rounded-full border-t-2 border-crimson-500 border-r-2 border-gold-500 animate-spin"></div>
+      <span class="text-xl font-black gold-gradient-text">HK</span>
+    </div>
+    <p class="text-xs font-bold tracking-wider text-zinc-700">جاري تجهيز متجر هاي كيدز ثلاثي الأبعاد...</p>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="fixed bottom-5 left-5 right-5 sm:right-auto sm:w-96 z-[260] flex flex-col gap-2.5 pointer-events-none"></div>
+
+  <!-- Fixed Navbar -->
+  <header class="fixed top-4 inset-x-0 z-40 px-3 sm:px-6 lg:px-10">
+    <nav class="glass-nav max-w-7xl mx-auto rounded-2xl px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <a href="#hero" class="flex items-center gap-2.5 min-w-0 shrink-0">
+        <div id="brand-logo-wrap" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-crimson-500 to-ink border border-gold-400/75 flex items-center justify-center overflow-hidden shrink-0">
+          <i class="ph-duotone ph-crown text-gold-300 text-2xl"></i>
+        </div>
+        <div class="min-w-0">
+          <span id="nav-store-name" class="block text-sm sm:text-lg font-black leading-none gold-gradient-text truncate">هاي كيدز | HI KIDS</span>
+          <span id="nav-store-tagline" class="hidden sm:block text-[10px] text-zinc-600 mt-1 truncate">ولادي • شبابي • بناتي • مستلزمات الأطفال</span>
+        </div>
+      </a>
+
+      <!-- Category Links -->
+      <ul class="hidden lg:flex items-center gap-1.5 text-xs font-extrabold text-ink">
+        <li><button type="button" onclick="jumpToCategory('all')" class="px-3 py-2 rounded-xl hover:bg-crimson-500/10 hover:text-crimson-500 transition-colors">الكل</button></li>
+        <li><button type="button" onclick="jumpToCategory('boys')" class="px-3 py-2 rounded-xl hover:bg-crimson-500/10 hover:text-crimson-500 transition-colors">ولادي</button></li>
+        <li><button type="button" onclick="jumpToCategory('youth')" class="px-3 py-2 rounded-xl hover:bg-crimson-500/10 hover:text-crimson-500 transition-colors">شبابي</button></li>
+        <li><button type="button" onclick="jumpToCategory('girls')" class="px-3 py-2 rounded-xl hover:bg-crimson-500/10 hover:text-crimson-500 transition-colors">بناتي</button></li>
+        <li><button type="button" onclick="jumpToCategory('essentials')" class="px-3 py-2 rounded-xl hover:bg-crimson-500/10 hover:text-crimson-500 transition-colors">مستلزمات الأطفال</button></li>
+      </ul>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="open-admin-btn" class="px-3 sm:px-3.5 py-2.5 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/60 text-gold-700 transition-all flex items-center gap-1.5 text-xs sm:text-sm font-extrabold">
+          <i class="ph-duotone ph-sliders-horizontal text-lg"></i>
+          <span class="hidden sm:inline">لوحة المشرف</span>
+        </button>
+
+        <button id="open-cart-btn" class="relative px-3 sm:px-4 py-2.5 rounded-xl red-gold-btn transition-all flex items-center gap-2 text-xs sm:text-sm font-extrabold">
+          <i class="ph-duotone ph-shopping-bag text-lg"></i>
+          <span class="hidden sm:inline">السلة</span>
+          <span id="cart-badge" class="min-w-[20px] h-5 px-1.5 rounded-full bg-white text-ink text-xs font-black flex items-center justify-center">0</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Hero Section with Three.js 3D Logo -->
+  <section id="hero" class="relative min-h-screen w-full flex items-center pt-28 pb-16 overflow-hidden bg-gradient-to-b from-white via-[#F8F9FA] to-white">
+    <div class="ambient-glow w-[440px] h-[440px] bg-crimson-500/10 -top-24 -right-24"></div>
+    <div class="ambient-glow w-[380px] h-[380px] bg-gold-500/15 bottom-0 -left-24"></div>
+
+    <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10">
+      <div class="lg:col-span-6 text-center lg:text-right order-2 lg:order-1">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-500/10 border border-gold-500/40 text-gold-700 text-xs font-bold mb-6">
+          <span class="w-2 h-2 rounded-full bg-crimson-500 animate-ping"></span>
+          تجربة تسوق ثلاثية الأبعاد 360°
+        </div>
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.2] mb-5">
+          <span id="hero-title-main" class="block text-ink">هاي كيدز | HI KIDS</span>
+          <span class="block gold-gradient-text mt-1">أناقة الصغار والشباب</span>
+        </h1>
+        <p id="hero-subtitle" class="text-zinc-600 text-base sm:text-lg leading-relaxed max-w-xl mx-auto lg:mx-0 mb-8 font-medium">
+          أحدث تشكيلات الملابس الولادي والشبابي والبناتي ومستلزمات الأطفال. انقر على أي منتج لمعاينته في نافذة 3D تفاعلية وتغيير اللون والمقاس والطلب مباشرة عبر واتساب.
+        </p>
+        <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+          <a href="#collection-section" class="w-full sm:w-auto px-8 py-4 rounded-2xl red-gold-btn font-extrabold text-base flex items-center justify-center gap-2">
+            <span>تصفح المنتجات</span>
+            <i class="ph-bold ph-arrow-left text-lg"></i>
+          </a>
+          <a href="#carousel-section" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-white border border-zinc-200 shadow-sm text-ink font-bold text-base hover:border-gold-500 hover:text-crimson-500 flex items-center justify-center gap-2 transition-all">
+            <i class="ph-duotone ph-cube-transparent text-xl text-gold-500"></i>
+            <span>المعرض الدائري 3D</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Three.js 3D Logo Stage -->
+      <div class="lg:col-span-6 order-1 lg:order-2">
+        <div class="relative w-full h-[360px] sm:h-[440px] lg:h-[500px] rounded-3xl overflow-hidden border border-gold-400/55 bg-[radial-gradient(circle_at_center,#FFFFFF_0%,#F1F3F5_100%)] shadow-xl">
+          <div id="hero-canvas-container" class="w-full h-full"></div>
+          <div class="absolute top-4 right-4 px-3.5 py-2 rounded-xl bg-white/90 border border-gold-500/35 text-ink shadow-sm flex items-center gap-2 text-xs font-bold pointer-events-none">
+            <i class="ph-duotone ph-hand-swipe-left text-crimson-500 text-base"></i>
+            <span>حرّك الماوس أو المس لتدوير الشعار 3D</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3D Ring Carousel Section -->
+  <section id="carousel-section" class="relative py-20 overflow-hidden bg-[#F8F9FA]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 relative z-10">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <h2 class="text-3xl sm:text-4xl font-black text-ink mb-2">المعرض الدائري <span class="gold-gradient-text">ثلاثي الأبعاد</span></h2>
+        <p class="text-zinc-600 text-sm sm:text-base">اسحب يميناً أو يساراً لتدوير المعرض، واضغط على أي منتج لفتح نافذة المعاينة 3D.</p>
+      </div>
+
+      <div class="carousel-scene w-full h-[380px] sm:h-[420px] flex items-center justify-center relative overflow-hidden">
+        <div id="carousel-ring" class="carousel-ring"></div>
+      </div>
+
+      <div class="flex items-center justify-center gap-4 mt-5">
+        <button id="carousel-prev" class="w-12 h-12 rounded-2xl bg-white border border-zinc-200 shadow-sm text-ink flex items-center justify-center hover:border-gold-500 hover:text-crimson-500 transition-all"><i class="ph-bold ph-caret-right text-xl"></i></button>
+        <button id="carousel-autoplay" class="px-5 py-3 rounded-2xl bg-white border border-zinc-200 shadow-sm text-ink text-xs font-bold flex items-center gap-2 hover:border-gold-500 hover:text-crimson-500 transition-all">
+          <i id="autoplay-icon" class="ph-fill ph-pause text-crimson-500 text-base"></i>
+          <span id="autoplay-text">إيقاف الدوران</span>
+        </button>
+        <button id="carousel-next" class="w-12 h-12 rounded-2xl bg-white border border-zinc-200 shadow-sm text-ink flex items-center justify-center hover:border-gold-500 hover:text-crimson-500 transition-all"><i class="ph-bold ph-caret-left text-xl"></i></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Catalog Section -->
+  <section id="collection-section" class="relative py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+        <div>
+          <h2 class="text-3xl sm:text-4xl font-black text-ink">الكتالوج <span class="gold-gradient-text">الكامل</span></h2>
+          <p class="text-zinc-600 text-sm mt-1">اختر القسم أو ابحث عن المنتج، واضغط على البطاقة للمعاينة 360°</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
+          <div class="relative flex-1 sm:w-64">
+            <i class="ph-bold ph-magnifying-glass text-gold-500 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="search-input" type="text" placeholder="ابحث عن منتج..." class="w-full pr-10 pl-4 py-2.5 rounded-xl bg-[#F8F9FA] text-ink border border-zinc-200 focus:border-gold-500 outline-none text-sm" />
+          </div>
+          <div id="category-filters" class="flex flex-wrap items-center gap-2">
+            <button data-category="all" class="filter-btn active px-3.5 py-2 rounded-xl border text-xs font-bold transition-all">الكل</button>
+            <button data-category="boys" class="filter-btn px-3.5 py-2 rounded-xl border text-xs font-bold transition-all">ولادي</button>
+            <button data-category="youth" class="filter-btn px-3.5 py-2 rounded-xl border text-xs font-bold transition-all">شبابي</button>
+            <button data-category="girls" class="filter-btn px-3.5 py-2 rounded-xl border text-xs font-bold transition-all">بناتي</button>
+            <button data-category="essentials" class="filter-btn px-3.5 py-2 rounded-xl border text-xs font-bold transition-all">مستلزمات الأطفال</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-zinc-200 py-8 bg-[#F8F9FA]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-zinc-600">
+      <div class="flex items-center gap-2">
+        <i class="ph-duotone ph-crown text-gold-500 text-xl"></i>
+        <span id="footer-store-name" class="font-extrabold text-ink">هاي كيدز | HI KIDS</span>
+        <span>© 2026</span>
+      </div>
+      <div class="flex gap-5 font-semibold text-ink">
+        <a href="#hero" class="hover:text-crimson-500">الرئيسية</a>
+        <a href="#carousel-section" class="hover:text-crimson-500">المعرض 3D</a>
+        <a href="#collection-section" class="hover:text-crimson-500">الأقسام</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp Button -->
+  <button type="button" onclick="openFloatingWhatsApp()" aria-label="تواصل عبر واتساب" class="fixed bottom-5 right-5 z-[110] w-14 h-14 rounded-full bg-[#25D366] hover:bg-[#1EBE5B] text-white shadow-2xl shadow-[#25D366]/40 border-2 border-white flex items-center justify-center transition-transform hover:scale-110 active:scale-95">
+    <i class="ph-fill ph-whatsapp-logo text-3xl"></i>
+  </button>
+
+  <!-- ===================================================================== -->
+  <!-- PRODUCT 3D VIEWER MODAL (FIXED CENTER, THREE.JS + CSS 3D 360°)        -->
+  <!-- ===================================================================== -->
+  <div id="product-modal" class="fixed inset-0 z-[120] hidden items-center justify-center p-3 sm:p-6 bg-black/55 backdrop-blur-md">
+    <div class="relative w-full max-w-5xl max-h-[93vh] overflow-y-auto rounded-3xl border border-gold-500/50 bg-white shadow-2xl grid grid-cols-1 lg:grid-cols-12">
+      <button type="button" onclick="closeProductModal()" class="absolute top-4 left-4 z-40 w-10 h-10 rounded-full bg-white hover:bg-crimson-500 hover:text-white text-ink border border-zinc-200 shadow-md flex items-center justify-center transition-all" aria-label="إغلاق">
+        <i class="ph-bold ph-x text-lg"></i>
+      </button>
+
+      <!-- 3D Viewport -->
+      <div class="lg:col-span-7 relative min-h-[340px] sm:min-h-[450px] bg-[radial-gradient(circle_at_center,#FFFFFF_0%,#ECEFF3_100%)] border-b lg:border-b-0 lg:border-l border-zinc-200 overflow-hidden flex items-center justify-center">
+        <div id="modal-3d-viewport" class="w-full h-full min-h-[340px] sm:min-h-[450px] flex items-center justify-center"></div>
+
+        <div class="absolute top-4 right-4 z-30 px-3 py-1.5 rounded-xl bg-white/90 border border-zinc-200 shadow-sm text-[11px] font-bold text-ink flex items-center gap-1.5 pointer-events-none">
+          <i class="ph-duotone ph-arrows-out-cardinal text-crimson-500"></i> اسحب للتدوير 360°
+        </div>
+
+        <button type="button" onclick="toggleViewerMode()" class="absolute bottom-4 right-4 z-30 px-3.5 h-9 rounded-xl bg-white hover:bg-gold-500/15 border border-gold-500/60 text-gold-700 shadow-sm text-xs font-bold flex items-center gap-1.5">
+          <i class="ph-bold ph-swap"></i> <span id="viewer-mode-label">عرض مجسم 3D</span>
+        </button>
+
+        <div class="absolute bottom-4 left-4 flex items-center gap-2 z-30">
+          <button type="button" id="zoom-in-btn" class="w-9 h-9 rounded-xl bg-white hover:bg-gold-500/15 border border-zinc-200 text-ink shadow-sm flex items-center justify-center"><i class="ph-bold ph-plus"></i></button>
+          <button type="button" id="zoom-out-btn" class="w-9 h-9 rounded-xl bg-white hover:bg-gold-500/15 border border-zinc-200 text-ink shadow-sm flex items-center justify-center"><i class="ph-bold ph-minus"></i></button>
+          <button type="button" id="reset-view-btn" class="px-3 h-9 rounded-xl bg-white hover:bg-gold-500/15 border border-zinc-200 text-ink shadow-sm text-xs font-bold flex items-center gap-1"><i class="ph-bold ph-arrow-counter-clockwise"></i></button>
+        </div>
+      </div>
+
+      <!-- Product Details -->
+      <div class="lg:col-span-5 p-6 sm:p-7 flex flex-col justify-between gap-4 bg-white">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span id="modal-category" class="px-3 py-1 rounded-full bg-crimson-500/10 border border-crimson-500/30 text-crimson-600 text-xs font-bold">ولادي</span>
+            <span class="flex items-center gap-1 text-gold-600 text-xs font-bold"><i class="ph-fill ph-star"></i> <span id="modal-rating">4.9</span></span>
+          </div>
+          <h3 id="modal-title" class="text-2xl font-black text-ink mb-1">اسم المنتج</h3>
+          <div id="modal-price" class="text-2xl font-black gold-gradient-text mb-3">0 ر.س</div>
+          <p id="modal-desc" class="text-sm text-zinc-600 leading-relaxed mb-4"></p>
+
+          <!-- Color -->
+          <div class="mb-4">
+            <div class="flex items-center justify-between text-xs font-bold mb-2">
+              <span class="text-ink">اختر اللون</span>
+              <span id="modal-selected-color-name" class="text-gold-700"></span>
+            </div>
+            <div id="modal-colors" class="flex flex-wrap items-center gap-2.5"></div>
+          </div>
+
+          <!-- Size -->
+          <div class="mb-4">
+            <div class="text-xs font-bold text-ink mb-2">اختر المقاس</div>
+            <div id="modal-sizes" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Quantity -->
+          <div class="flex items-center justify-between p-3 rounded-2xl bg-[#F8F9FA] border border-zinc-200">
+            <span class="text-xs font-bold text-ink">الكمية</span>
+            <div class="flex items-center gap-3">
+              <button type="button" onclick="changeModalQty(-1)" class="w-8 h-8 rounded-lg bg-white hover:bg-crimson-500 hover:text-white border border-zinc-200 text-ink font-black">-</button>
+              <span id="modal-qty" class="w-6 text-center font-black text-base text-ink">1</span>
+              <button type="button" onclick="changeModalQty(1)" class="w-8 h-8 rounded-lg bg-white hover:bg-gold-500/20 border border-zinc-200 text-ink font-black">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2.5">
+          <button type="button" id="modal-add-to-cart" class="w-full py-3.5 rounded-2xl red-gold-btn font-extrabold text-base active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+            <i class="ph-bold ph-shopping-bag text-lg"></i>
+            <span>أضف إلى السلة</span>
+          </button>
+          <button type="button" onclick="orderProductViaWhatsApp()" class="w-full py-3.5 rounded-2xl bg-[#25D366] hover:bg-[#1EBE5B] text-white font-extrabold text-sm shadow-lg shadow-[#25D366]/25 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+            <i class="ph-fill ph-whatsapp-logo text-xl"></i>
+            <span>اطلب الآن عبر واتساب</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CART DRAWER                                                           -->
+  <!-- ===================================================================== -->
+  <div id="cart-backdrop" class="fixed inset-0 z-[130] bg-black/45 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300"></div>
+  <aside id="cart-drawer" class="fixed top-0 left-0 bottom-0 z-[135] w-full max-w-md bg-white border-r border-zinc-200 shadow-2xl transform -translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-5 border-b border-zinc-200 flex items-center justify-between bg-[#F8F9FA]">
+      <div class="flex items-center gap-2.5">
+        <i class="ph-duotone ph-shopping-bag text-2xl text-crimson-500"></i>
+        <h3 class="text-xl font-extrabold text-ink">سلة التسوق</h3>
+        <span id="drawer-count" class="px-2 py-0.5 rounded-full bg-gold-500/15 text-xs font-bold text-gold-700">0</span>
+      </div>
+      <button id="close-cart-btn" class="w-9 h-9 rounded-xl bg-zinc-200/70 hover:bg-crimson-500 hover:text-white text-ink flex items-center justify-center"><i class="ph-bold ph-x"></i></button>
+    </div>
+
+    <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 flex flex-col gap-3"></div>
+
+    <form id="checkout-form" class="hidden flex-1 overflow-y-auto p-5 flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h4 class="text-lg font-extrabold gold-gradient-text">إتمام الطلب عبر واتساب</h4>
+        <button type="button" id="back-to-cart-btn" class="text-xs font-bold text-zinc-600 hover:text-ink flex items-center gap-1"><i class="ph-bold ph-arrow-right"></i> عودة للسلة</button>
+      </div>
+      <input id="checkout-name" type="text" required placeholder="الاسم الكامل" class="w-full px-4 py-3 rounded-xl bg-[#F8F9FA] text-ink border border-zinc-200 focus:border-gold-500 outline-none text-sm" />
+      <input id="checkout-phone" type="tel" required placeholder="رقم الهاتف" dir="ltr" class="w-full px-4 py-3 rounded-xl bg-[#F8F9FA] text-ink border border-zinc-200 focus:border-gold-500 outline-none text-sm text-left" />
+      <input id="checkout-address" type="text" required placeholder="المدينة / العنوان الكامل" class="w-full px-4 py-3 rounded-xl bg-[#F8F9FA] text-ink border border-zinc-200 focus:border-gold-500 outline-none text-sm" />
+      <textarea id="checkout-notes" rows="2" placeholder="ملاحظات إضافية (اختياري)" class="w-full px-4 py-3 rounded-xl bg-[#F8F9FA] text-ink border border-zinc-200 focus:border-gold-500 outline-none text-sm"></textarea>
+      <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#25D366] hover:bg-[#1EBE5B] text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-[#25D366]/25">
+        <i class="ph-fill ph-whatsapp-logo text-xl"></i>
+        <span>تأكيد وإرسال الطلب عبر واتساب</span>
+      </button>
+    </form>
+
+    <div id="cart-footer" class="p-5 border-t border-zinc-200 bg-[#F8F9FA] space-y-2">
+      <div class="flex items-center justify-between text-xs font-bold text-zinc-600">
+        <span>المجموع الفرعي</span>
+        <span id="cart-subtotal">0</span>
+      </div>
+      <div class="flex items-center justify-between text-lg font-black text-ink pt-1 border-t border-zinc-200">
+        <span>الإجمالي</span>
+        <span id="cart-total" class="gold-gradient-text">0</span>
+      </div>
+      <button id="proceed-checkout-btn" class="w-full mt-2 py-3.5 rounded-2xl red-gold-btn font-extrabold text-base disabled:opacity-40" disabled>إتمام الطلب</button>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- ADMIN PANEL MODAL (PIN: 1234)                                         -->
+  <!-- ===================================================================== -->
+  <div id="admin-modal" class="fixed inset-0 z-[150] hidden items-center justify-center p-3 sm:p-6 bg-black/55 backdrop-blur-md">
+    <div class="relative w-full max-w-6xl max-h-[93vh] overflow-hidden rounded-3xl border border-gold-500/50 bg-white text-ink shadow-2xl flex flex-col">
+      <div class="p-4 sm:p-6 border-b border-zinc-200 flex items-center justify-between bg-[#F8F9FA]">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gold-500/15 border border-gold-500/50 flex items-center justify-center">
+            <i class="ph-duotone ph-shield-star text-2xl text-gold-700"></i>
+          </div>
+          <div>
+            <h3 class="text-lg sm:text-xl font-black gold-gradient-text">لوحة تحكم المشرف</h3>
+            <p class="text-[11px] text-zinc-600">إدارة الهوية البصرية، رقم الواتساب، المنتجات، الطلبات والنسخ الاحتياطي</p>
+          </div>
+        </div>
+        <button id="close-admin-btn" class="w-10 h-10 rounded-xl bg-zinc-200/70 hover:bg-crimson-500 hover:text-white text-ink flex items-center justify-center"><i class="ph-bold ph-x text-lg"></i></button>
+      </div>
+
+      <!-- PIN Gate -->
+      <div id="admin-pin-gate" class="p-10 flex flex-col items-center justify-center text-center bg-white">
+        <div class="w-16 h-16 rounded-2xl bg-crimson-500/10 border border-gold-500/40 flex items-center justify-center mb-4">
+          <i class="ph-duotone ph-lock-key text-3xl text-gold-700"></i>
+        </div>
+        <h4 class="text-xl font-extrabold mb-2 text-ink">دخول المشرف</h4>
+        <p class="text-sm text-zinc-600 mb-5">رمز الدخول الافتراضي: <span class="text-gold-700 font-black">1234</span></p>
+        <form id="admin-pin-form" class="flex flex-col sm:flex-row gap-3 w-full max-w-xs">
+          <input id="admin-pin-input" type="password" inputmode="numeric" placeholder="أدخل الرمز" class="w-full px-4 py-3 rounded-xl bg-[#F8F9FA] text-ink border border-zinc-300 focus:border-gold-500 outline-none text-center tracking-[0.3em] font-bold" />
+          <button type="submit" class="px-6 py-3 rounded-xl red-gold-btn font-extrabold text-sm">دخول</button>
+        </form>
+        <p id="admin-pin-error" class="text-xs text-crimson-600 font-bold mt-3 hidden">رمز الدخول غير صحيح</p>
+      </div>
+
+      <!-- Admin Workspace -->
+      <div id="admin-workspace" class="hidden flex-1 flex-col overflow-hidden bg-white">
+        <div class="px-4 sm:px-6 pt-4 pb-3 border-b border-zinc-200 flex flex-wrap gap-2 bg-[#F8F9FA]">
+          <button data-tab="identity" class="admin-tab-btn px-4 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5"><i class="ph-duotone ph-palette text-base"></i> الهوية البصرية</button>
+          <button data-tab="products" class="admin-tab-btn active px-4 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5"><i class="ph-duotone ph-t-shirt text-base"></i> إدارة المنتجات</button>
+          <button data-tab="orders" class="admin-tab-btn px-4 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5"><i class="ph-duotone ph-receipt text-base"></i> الطلبات الواردة</button>
+          <button data-tab="backup" class="admin-tab-btn px-4 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5"><i class="ph-duotone ph-database text-base"></i> النسخ الاحتياطي</button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-4 sm:p-6">
+          <!-- Tab: Identity -->
+          <div id="admin-tab-identity" class="hidden max-w-3xl">
+            <form id="admin-identity-form" class="p-5 rounded-2xl bg-[#F8F9FA] border border-gold-500/30 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-zinc-700 mb-1">اسم المتجر</label>
+                  <input id="id-store-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-zinc-200 focus:border-gold-500 outline-none text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-zinc-700 mb-1">العملة</label>
+                  <select id="id-currency" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-zinc-200 outline-none text-sm">
+                    <option value="ر.س">ريال سعودي (ر.س)</option>
+                    <option value="ر.ي">ريال يمني (ر.ي)</option>
+                    <option value="د.إ">درهم إماراتي (د.إ)</option>
+                    <option value="$">دولار ($)</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-zinc-700 mb-1">الوصف المختصر / الشعار اللفظي</label>
+                <input id="id-store-tagline" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-zinc-200 outline-none text-sm" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-zinc-700 mb-1">شعار المتجر (رابط أو رفع صورة لتحديث الشريط والـ 3D)</label>
+                  <div class="flex gap-2">
+                    <input id="id-logo-url" type="text" placeholder="https://..." class="flex-1 px-3 py-2 rounded-xl bg-white border border-zinc-200 text-sm" dir="ltr" />
+                    <label class="px-3 py-2 rounded-xl bg-zinc-200/70 border border-zinc-300 text-xs font-bold cursor-pointer flex items-center gap-1 shrink-0">رفع<input id="id-logo-file" type="file" accept="image/*" class="hidden" /></label>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-zinc-700 mb-1">رمز المشرف (PIN)</label>
+                  <input id="id-admin-pin" type="text" maxlength="8" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-zinc-200 text-sm" dir="ltr" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-zinc-700 mb-1">رقم واتساب المتجر (بصيغة دولية بدون + مثل 967770000000)</label>
+                <div class="relative">
+                  <i class="ph-fill ph-whatsapp-logo text-[#25D366] text-lg absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                  <input id="id-whatsapp-number" type="tel" dir="ltr" placeholder="967770000000" class="w-full pr-10 pl-4 py-2.5 rounded-xl bg-white border border-zinc-200 focus:border-gold-500 outline-none text-sm text-left" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-4">
+                <div><label class="block text-xs font-bold text-zinc-700 mb-1">اللون الأحمر</label><input id="id-color-red" type="color" class="w-full h-11 rounded-xl bg-white border border-zinc-200 p-1" /></div>
+                <div><label class="block text-xs font-bold text-zinc-700 mb-1">اللون الذهبي</label><input id="id-color-gold" type="color" class="w-full h-11 rounded-xl bg-white border border-zinc-200 p-1" /></div>
+              </div>
+              <button type="submit" class="px-6 py-3 rounded-xl red-gold-btn font-extrabold text-sm">حفظ وتطبيق الهوية والشعار 3D</button>
+            </form>
+          </div>
+
+          <!-- Tab: Products -->
+          <div id="admin-tab-products" class="space-y-6">
+            <form id="admin-product-form" class="p-5 rounded-2xl bg-[#F8F9FA] border border-gold-500/30 space-y-4">
+              <div class="flex items-center justify-between">
+                <h4 id="product-form-heading" class="text-base font-extrabold text-gold-700">إضافة منتج جديد</h4>
+                <button type="button" id="cancel-edit-product-btn" class="hidden text-xs text-zinc-500 hover:text-ink font-bold">إلغاء التعديل</button>
+              </div>
+              <input type="hidden" id="prod-edit-id" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <input id="prod-name" type="text" required placeholder="اسم المنتج" class="px-3.5 py-2.5 rounded-xl bg-white border border-zinc-200 text-sm" />
+                <select id="prod-category" class="px-3.5 py-2.5 rounded-xl bg-white border border-zinc-200 text-sm">
+                  <option value="boys">ولادي</option>
+                  <option value="youth">شبابي</option>
+                  <option value="girls">بناتي</option>
+                  <option value="essentials">مستلزمات الأطفال</option>
+                </select>
+                <input id="prod-price" type="number" min="1" required placeholder="السعر" class="px-3.5 py-2.5 rounded-xl bg-white border border-zinc-200 text-sm" />
+                <select id="prod-model" class="px-3.5 py-2.5 rounded-xl bg-white border border-zinc-200 text-sm">
+                  <option value="jacket">مجسم: جاكيت / طقم</option>
+                  <option value="coat">مجسم: معطف</option>
+                  <option value="dress">مجسم: فستان بناتي</option>
+                  <option value="ring">مجسم: مستلزمات / إكسسوار</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                <div class="flex gap-2">
+                  <input id="prod-image" type="text" placeholder="رابط الصورة أو ارفع صورة..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-zinc-200 text-sm" dir="ltr" />
+                  <label class="px-3.5 py-2.5 rounded-xl bg-zinc-200/70 border border-zinc-300 text-xs font-bold cursor-pointer flex items-center gap-1 shrink-0">رفع<input id="prod-image-file" type="file" accept="image/*" class="hidden" /></label>
+                </div>
+                <input id="prod-sizes" type="text" value="4Y,6Y,8Y,10Y,12Y" placeholder="المقاسات مفصولة بفاصلة" class="px-3.5 py-2.5 rounded-xl bg-white border border-zinc-200 text-sm" dir="ltr" />
+              </div>
+              <textarea id="prod-desc" rows="2" placeholder="وصف المنتج..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-zinc-200 text-sm"></textarea>
+              <button type="submit" class="px-6 py-3 rounded-xl red-gold-btn font-extrabold text-sm">حفظ المنتج</button>
+            </form>
+
+            <div class="overflow-x-auto rounded-2xl border border-zinc-200 bg-white">
+              <table class="w-full text-sm text-right">
+                <thead class="bg-[#F8F9FA] text-xs text-zinc-700 border-b border-zinc-200">
+                  <tr><th class="p-3">المنتج</th><th class="p-3">القسم</th><th class="p-3">السعر</th><th class="p-3 text-center">إجراءات</th></tr>
+                </thead>
+                <tbody id="admin-products-tbody" class="divide-y divide-zinc-200"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Tab: Orders -->
+          <div id="admin-tab-orders" class="hidden space-y-3">
+            <h4 class="text-base font-extrabold text-gold-700 mb-2">الطلبات الواردة</h4>
+            <div id="admin-orders-list" class="space-y-3"></div>
+          </div>
+
+          <!-- Tab: Backup -->
+          <div id="admin-tab-backup" class="hidden max-w-xl space-y-4">
+            <div class="p-5 rounded-2xl bg-[#F8F9FA] border border-gold-500/30 space-y-3">
+              <h4 class="text-base font-extrabold text-gold-700">تصدير واستيراد البيانات (JSON)</h4>
+              <p class="text-xs text-zinc-600 leading-relaxed">احفظ نسخة احتياطية كاملة من المنتجات والإعدادات والطلبات، أو استعدها في أي وقت على جهاز آخر.</p>
+              <div class="flex flex-wrap gap-3 pt-2">
+                <button id="export-data-btn" type="button" class="px-5 py-2.5 rounded-xl red-gold-btn font-extrabold text-xs flex items-center gap-2"><i class="ph-bold ph-download-simple"></i> تصدير البيانات</button>
+                <label class="px-5 py-2.5 rounded-xl bg-white border border-gold-500/60 text-gold-700 font-extrabold text-xs cursor-pointer flex items-center gap-2"><i class="ph-bold ph-upload-simple"></i> استيراد JSON<input id="import-data-file" type="file" accept=".json,application/json" class="hidden" /></label>
+                <button id="reset-defaults-btn" type="button" class="px-5 py-2.5 rounded-xl bg-zinc-200/80 hover:bg-crimson-500 hover:text-white text-ink font-bold text-xs transition-colors">استعادة الافتراضي</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE, DEFAULTS & UTILITIES
+    // =========================================================================
+    const STORAGE_KEY = 'hi_kids_store_v2';
+    const CATEGORY_LABELS = { boys: 'ولادي', youth: 'شبابي', girls: 'بناتي', essentials: 'مستلزمات الأطفال' };
+    const ORDER_STATUSES = ['قيد المراجعة', 'تم التأكيد', 'جاري التجهيز', 'تم التسليم', 'ملغي'];
+
+    const DEFAULT_SETTINGS = {
+      storeName: 'هاي كيدز | HI KIDS',
+      tagline: 'ولادي • شبابي • بناتي • مستلزمات الأطفال',
+      currency: 'ر.س',
+      logoUrl: '',
+      adminPin: '1234',
+      whatsappNumber: '967770000000',
+      accentRed: '#DC2626',
+      accentGold: '#D4AF37',
+    };
+
+    const DEFAULT_PRODUCTS = [
+      { id: 'hk-1', name: 'جاكيت ولادي بومبر ملكي', category: 'boys', price: 145, modelType: 'jacket', rating: 4.9, image: 'https://placehold.co/500x620/0A0A0A/D4AF37?text=HI+KIDS+BOYS', sizes: ['4Y', '6Y', '8Y', '10Y', '12Y'], desc: 'جاكيت ولادي أنيق بخامة مريحة وتصميم عصري مناسب للأعياد والخروجات.', colors: [{ name: 'أحمر قرمزي', hex: '#DC2626' }, { name: 'أسود فاحم', hex: '#0A0A0A' }, { name: 'ذهبي', hex: '#D4AF37' }] },
+      { id: 'hk-2', name: 'طقم رياضي شبابي فاخر', category: 'youth', price: 195, modelType: 'jacket', rating: 4.8, image: 'https://placehold.co/500x620/DC2626/FFFFFF?text=YOUTH+SET', sizes: ['12Y', '14Y', '16Y', 'S', 'M'], desc: 'طقم شبابي من قطن فاخر يمنح حرية حركة كاملة وإطلالة جذابة.', colors: [{ name: 'أسود فاحم', hex: '#0A0A0A' }, { name: 'أحمر قرمزي', hex: '#DC2626' }, { name: 'أبيض نقي', hex: '#E5E7EB' }] },
+      { id: 'hk-3', name: 'فستان بناتي سهرة مخملي', category: 'girls', price: 220, modelType: 'dress', rating: 5.0, image: 'https://placehold.co/500x620/991B1B/F3D066?text=GIRLS+DRESS', sizes: ['4Y', '6Y', '8Y', '10Y'], desc: 'فستان بناتي فاخر بتفاصيل ذهبية لامعة وقصة ملكية ناعمة.', colors: [{ name: 'أحمر قرمزي', hex: '#DC2626' }, { name: 'ذهبي', hex: '#D4AF37' }, { name: 'أسود فاحم', hex: '#0A0A0A' }] },
+      { id: 'hk-4', name: 'شنطة مستلزمات أطفال فاخرة', category: 'essentials', price: 165, modelType: 'ring', rating: 4.9, image: 'https://placehold.co/500x620/F8F9FA/0A0A0A?text=BABY+BAG', sizes: ['Standard'], desc: 'حقيبة عملية متكاملة لتنظيم كافة مستلزمات الطفل بسهولة وأناقة.', colors: [{ name: 'أسود فاحم', hex: '#0A0A0A' }, { name: 'أحمر قرمزي', hex: '#DC2626' }, { name: 'ذهبي', hex: '#D4AF37' }] },
+      { id: 'hk-5', name: 'معطف ولادي شتوي مبطّن', category: 'boys', price: 210, modelType: 'coat', rating: 4.9, image: 'https://placehold.co/500x620/111827/FFFFFF?text=BOYS+COAT', sizes: ['4Y', '6Y', '8Y', '10Y', '12Y'], desc: 'معطف دافئ مبطّن بالفرو الناعم مع أزرار ذهبية أنيقة.', colors: [{ name: 'أسود فاحم', hex: '#0A0A0A' }, { name: 'أحمر قرمزي', hex: '#DC2626' }, { name: 'ذهبي', hex: '#D4AF37' }] },
+      { id: 'hk-6', name: 'هودي شبابي ستريت وير', category: 'youth', price: 135, modelType: 'jacket', rating: 4.7, image: 'https://placehold.co/500x620/D4AF37/0A0A0A?text=YOUTH+HOODIE', sizes: ['14Y', '16Y', 'S', 'M', 'L'], desc: 'هودي شبابي عصري بخامة ثقيلة مريحة ومناسبة للاستخدام اليومي.', colors: [{ name: 'أسود فاحم', hex: '#0A0A0A' }, { name: 'أحمر قرمزي', hex: '#DC2626' }, { name: 'أبيض نقي', hex: '#E5E7EB' }] },
+      { id: 'hk-7', name: 'طقم بناتي كاجوال شيك', category: 'girls', price: 155, modelType: 'dress', rating: 4.8, image: 'https://placehold.co/500x620/F3F4F6/DC2626?text=GIRLS+CHIC', sizes: ['4Y', '6Y', '8Y', '10Y', '12Y'], desc: 'طقم بناتي مريح وأنيق بتناسق لوني بين الأبيض والأحمر والذهبي.', colors: [{ name: 'أحمر قرمزي', hex: '#DC2626' }, { name: 'ذهبي', hex: '#D4AF37' }, { name: 'أبيض نقي', hex: '#E5E7EB' }] },
+      { id: 'hk-8', name: 'طقم استقبال مولود ملكي', category: 'essentials', price: 240, modelType: 'ring', rating: 5.0, image: 'https://placehold.co/500x620/0A0A0A/FFFFFF?text=BABY+GIFT+SET', sizes: ['0-3M', '3-6M'], desc: 'مجموعة هدايا متكاملة للمواليد بتطريز ذهبي وخامات قطنية 100%.', colors: [{ name: 'أبيض نقي', hex: '#E5E7EB' }, { name: 'ذهبي', hex: '#D4AF37' }, { name: 'أحمر قرمزي', hex: '#DC2626' }] },
+    ];
+
+    let state = { settings: { ...DEFAULT_SETTINGS }, products: [...DEFAULT_PRODUCTS], orders: [], cart: [] };
+    let currentFilter = 'all';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.settings) state.settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
+          if (Array.isArray(parsed.products) && parsed.products.length) state.products = parsed.products;
+          if (Array.isArray(parsed.orders)) state.orders = parsed.orders;
+          if (Array.isArray(parsed.cart)) state.cart = parsed.cart;
+        }
+      } catch (e) { console.warn('State load fallback', e); }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch (e) { showToast('تعذر الحفظ المحلي (قد تكون الصورة كبيرة جداً)', 'error'); }
+    }
+
+    function formatPrice(val) {
+      return `${Number(val || 0).toLocaleString('ar-YE')} ${state.settings.currency || 'ر.س'}`;
+    }
+
+    function showToast(msg, type = 'info') {
+      const wrap = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const border = type === 'success' ? 'border-emerald-500/60' : type === 'error' ? 'border-crimson-500/60' : 'border-gold-500/60';
+      const icon = type === 'success' ? 'ph-check-circle text-emerald-600' : type === 'error' ? 'ph-warning-circle text-crimson-600' : 'ph-info text-gold-600';
+      el.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl bg-white border ${border} shadow-xl text-sm font-bold text-ink transition-all duration-300 translate-y-2 opacity-0`;
+      el.innerHTML = `<i class="ph-fill ${icon} text-xl shrink-0"></i><span>${msg}</span>`;
+      wrap.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => { el.classList.add('opacity-0', 'translate-y-2'); setTimeout(() => el.remove(), 300); }, 3200);
+    }
+
+    function applyBrandIdentity() {
+      document.documentElement.style.setProperty('--accent-red', state.settings.accentRed);
+      document.documentElement.style.setProperty('--accent-gold', state.settings.accentGold);
+      document.getElementById('nav-store-name').textContent = state.settings.storeName;
+      document.getElementById('nav-store-tagline').textContent = state.settings.tagline;
+      document.getElementById('hero-title-main').textContent = state.settings.storeName;
+      document.getElementById('footer-store-name').textContent = state.settings.storeName;
+      document.title = `${state.settings.storeName} — متجر ملابس الأطفال والشباب ثلاثي الأبعاد`;
+      const logoWrap = document.getElementById('brand-logo-wrap');
+      if (state.settings.logoUrl) {
+        logoWrap.innerHTML = `<img src="${state.settings.logoUrl}" alt="شعار المتجر" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<i class=\\'ph-duotone ph-crown text-gold-300 text-2xl\\'></i>'" />`;
+      } else {
+        logoWrap.innerHTML = `<i class="ph-duotone ph-crown text-gold-300 text-2xl"></i>`;
+      }
+    }
+
+    function openWhatsAppChat(message) {
+      const cleanNum = (state.settings.whatsappNumber || '967770000000').replace(/[^\d]/g, '');
+      const url = `https://wa.me/${cleanNum}?text=${encodeURIComponent(message)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    window.openFloatingWhatsApp = function () {
+      openWhatsAppChat(`مرحباً متجر *${state.settings.storeName}*، أرغب بالاستفسار عن المنتجات المتوفرة.`);
+    };
+
+    window.jumpToCategory = function (cat) {
+      document.querySelectorAll('#category-filters .filter-btn').forEach((b) => b.classList.toggle('active', b.dataset.category === cat));
+      renderProductsGrid(cat);
+      document.getElementById('collection-section').scrollIntoView({ behavior: 'smooth' });
+    };
+
+    // =========================================================================
+    // 2. THREE.JS HERO STAGE (3D HI KIDS LOGO) & 3D GARMENT BUILDER
+    // =========================================================================
+    let heroLogoUpdateFn = null;
+
+    function createLogoCanvasTexture(customUrl) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 768;
+      canvas.height = 768;
+      const ctx = canvas.getContext('2d');
+
+      const drawFallbackLogo = () => {
+        ctx.clearRect(0, 0, 768, 768);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(384, 384, 360, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.lineWidth = 10;
+        ctx.strokeStyle = '#D4AF37';
+        ctx.stroke();
+        ctx.restore();
+
+        const drawStar = (cx, cy, spikes, outerR, innerR, color) => {
+          let rot = (Math.PI / 2) * 3;
+          const step = Math.PI / spikes;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - outerR);
+          for (let i = 0; i < spikes; i++) {
+            ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+            rot += step;
+            ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+            rot += step;
+          }
+          ctx.closePath();
+          ctx.fillStyle = color;
+          ctx.fill();
+        };
+
+        drawStar(384, 295, 5, 220, 108, '#DC2626');
+        drawStar(460, 210, 5, 36, 16, '#FFFFFF');
+        drawStar(372, 162, 5, 16, 7, '#5CC418');
+        drawStar(478, 302, 5, 16, 7, '#FACC15');
+        drawStar(350, 218, 5, 12, 5, '#6B21A8');
+
+        // White child silhouette reaching up to the star
+        ctx.save();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(356, 336, 26, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(366, 362);
+        ctx.quadraticCurveTo(385, 410, 355, 465);
+        ctx.lineTo(398, 465);
+        ctx.quadraticCurveTo(408, 410, 388, 362);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 14;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(378, 368);
+        ctx.lineTo(418, 286);
+        ctx.stroke();
+        ctx.lineWidth = 12;
+        ctx.beginPath();
+        ctx.moveTo(356, 376);
+        ctx.lineTo(324, 418);
+        ctx.stroke();
+        ctx.restore();
+
+        // Arabic text: هاي كيدز
+        ctx.fillStyle = '#DC2626';
+        ctx.font = '900 104px Cairo, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('هاي كيدز', 384, 578);
+
+        // English text: HI KIDS
+        ctx.fillStyle = '#5CC418';
+        ctx.font = '900 58px Cairo, sans-serif';
+        ctx.fillText('HI KIDS', 384, 658);
+      };
+
+      drawFallbackLogo();
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.needsUpdate = true;
+
+      if (customUrl) {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          ctx.clearRect(0, 0, 768, 768);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(384, 384, 360, 0, Math.PI * 2);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fill();
+          ctx.clip();
+          const scale = Math.min(680 / img.width, 680 / img.height);
+          const iw = img.width * scale;
+          const ih = img.height * scale;
+          ctx.drawImage(img, (768 - iw) / 2, (768 - ih) / 2, iw, ih);
+          ctx.restore();
+          ctx.lineWidth = 10;
+          ctx.strokeStyle = '#D4AF37';
+          ctx.beginPath();
+          ctx.arc(384, 384, 360, 0, Math.PI * 2);
+          ctx.stroke();
+          texture.needsUpdate = true;
+        };
+        img.src = customUrl;
+      }
+
+      return texture;
+    }
+
+    function createRoundedStarShape(outerR, innerR, points = 5) {
+      const shape = new THREE.Shape();
+      const step = Math.PI / points;
+      for (let i = 0; i < points * 2; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const angle = i * step + Math.PI / 2;
+        const x = Math.cos(angle) * r;
+        const y = Math.sin(angle) * r;
+        if (i === 0) shape.moveTo(x, y);
+        else shape.lineTo(x, y);
+      }
+      shape.closePath();
+      return shape;
+    }
+
+    function buildGarment3D(type, colorHex) {
+      const group = new THREE.Group();
+      const matMain = new THREE.MeshStandardMaterial({ color: new THREE.Color(colorHex), roughness: 0.42, metalness: 0.15 });
+      const matGold = new THREE.MeshStandardMaterial({ color: 0xD4AF37, metalness: 0.9, roughness: 0.22 });
+      if (type === 'dress') {
+        const top = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.34, 0.9, 28), matMain); top.position.y = 0.65;
+        const skirt = new THREE.Mesh(new THREE.ConeGeometry(1.18, 1.9, 36), matMain); skirt.position.y = -0.65;
+        const belt = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.055, 16, 40), matGold); belt.rotation.x = Math.PI / 2; belt.position.y = 0.2;
+        group.add(top, skirt, belt);
+      } else if (type === 'ring') {
+        const bag = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.6, 0.6), matMain);
+        const handle = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.06, 16, 36, Math.PI), matGold); handle.position.y = 0.85;
+        group.add(bag, handle);
+      } else {
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(1.3, type === 'coat' ? 2.1 : 1.55, 0.56), matMain);
+        const sL = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.2, 1.35, 20), matMain); sL.position.set(-0.92, 0.2, 0); sL.rotation.z = 0.3;
+        const sR = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.2, 1.35, 20), matMain); sR.position.set(0.92, 0.2, 0); sR.rotation.z = -0.3;
+        const zip = new THREE.Mesh(new THREE.BoxGeometry(0.06, type === 'coat' ? 2.0 : 1.5, 0.04), matGold); zip.position.z = 0.29;
+        group.add(torso, sL, sR, zip);
+      }
+      group.userData = { matMain };
+      return group;
+    }
+
+    function initHero3D() {
+      const container = document.getElementById('hero-canvas-container');
+      if (!container || typeof THREE === 'undefined') return;
+      const w = container.clientWidth || 500, h = container.clientHeight || 420;
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+      camera.position.set(0, 0.25, 6.2);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.innerHTML = '';
+      container.appendChild(renderer.domElement);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.92));
+      const key = new THREE.DirectionalLight(0xfff5db, 1.35); key.position.set(5, 6, 6);
+      const redLight = new THREE.PointLight(0xDC2626, 2.0, 18); redLight.position.set(-4, 2, 3);
+      const goldLight = new THREE.PointLight(0xD4AF37, 2.2, 18); goldLight.position.set(4, -1, 3);
+      scene.add(key, redLight, goldLight);
+
+      const logoGroup = new THREE.Group();
+      scene.add(logoGroup);
+
+      // Extruded 3D Red Star Backing
+      const starGeo = new THREE.ExtrudeGeometry(createRoundedStarShape(1.95, 0.98, 5), {
+        depth: 0.26,
+        bevelEnabled: true,
+        bevelThickness: 0.08,
+        bevelSize: 0.08,
+        bevelSegments: 5,
+      });
+      starGeo.center();
+      const starMat = new THREE.MeshStandardMaterial({ color: 0xDC2626, roughness: 0.28, metalness: 0.18 });
+      const starMesh = new THREE.Mesh(starGeo, starMat);
+      starMesh.position.z = -0.18;
+      logoGroup.add(starMesh);
+
+      // Circular Medallion Faces displaying the Hi Kids Logo Texture
+      let logoTex = createLogoCanvasTexture(state.settings.logoUrl);
+      const faceMat = new THREE.MeshStandardMaterial({ map: logoTex, transparent: true, roughness: 0.2, metalness: 0.05 });
+      const discGeo = new THREE.CircleGeometry(1.52, 64);
+      const frontDisc = new THREE.Mesh(discGeo, faceMat); frontDisc.position.z = 0.24;
+      const backDisc = new THREE.Mesh(discGeo, faceMat); backDisc.position.z = -0.24; backDisc.rotation.y = Math.PI;
+      logoGroup.add(frontDisc, backDisc);
+
+      // Gold Rim framing the medallion
+      const rimMat = new THREE.MeshStandardMaterial({ color: 0xD4AF37, metalness: 0.92, roughness: 0.18 });
+      const frontRim = new THREE.Mesh(new THREE.TorusGeometry(1.52, 0.045, 16, 64), rimMat); frontRim.position.z = 0.24;
+      logoGroup.add(frontRim);
+
+      // Orbiting Thin Golden Rings
+      const orbitRing1 = new THREE.Mesh(new THREE.TorusGeometry(2.25, 0.025, 12, 72), rimMat); orbitRing1.rotation.x = Math.PI / 2.6;
+      const orbitRing2 = new THREE.Mesh(new THREE.TorusGeometry(2.55, 0.018, 12, 72), rimMat); orbitRing2.rotation.y = Math.PI / 3;
+      logoGroup.add(orbitRing1, orbitRing2);
+
+      // Colorful 3D Spheres (Green, Yellow, Blue, Purple)
+      const spheresGroup = new THREE.Group();
+      [
+        { pos: [-1.85, 1.35, 0.3], r: 0.18, color: 0x5CC418 },
+        { pos: [1.65, 1.15, 0.2], r: 0.11, color: 0x6B21A8 },
+        { pos: [-1.95, -0.45, 0.4], r: 0.12, color: 0x5CC418 },
+        { pos: [0.05, -1.75, 0.35], r: 0.19, color: 0xFACC15 },
+        { pos: [0.85, -1.65, 0.2], r: 0.1, color: 0x0EA5E9 },
+      ].forEach((d) => {
+        const s = new THREE.Mesh(new THREE.SphereGeometry(d.r, 24, 24), new THREE.MeshStandardMaterial({ color: d.color, roughness: 0.25, metalness: 0.2 }));
+        s.position.set(d.pos[0], d.pos[1], d.pos[2]);
+        spheresGroup.add(s);
+      });
+      logoGroup.add(spheresGroup);
+
+      heroLogoUpdateFn = (newUrl) => {
+        logoTex = createLogoCanvasTexture(newUrl);
+        faceMat.map = logoTex;
+        faceMat.needsUpdate = true;
+      };
+
+      // Floating gold particles
+      const pCount = 70;
+      const pGeo = new THREE.BufferGeometry();
+      const pPos = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount; i++) {
+        pPos[i * 3] = (Math.random() - 0.5) * 7.5;
+        pPos[i * 3 + 1] = (Math.random() - 0.5) * 5.2;
+        pPos[i * 3 + 2] = (Math.random() - 0.5) * 5;
+      }
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+      const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xD4AF37, size: 0.075, transparent: true, opacity: 0.75 }));
+      scene.add(particles);
+
+      let mx = 0, my = 0;
+      container.addEventListener('mousemove', (e) => {
+        const r = container.getBoundingClientRect();
+        mx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+        my = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      });
+      container.addEventListener('touchmove', (e) => {
+        const r = container.getBoundingClientRect();
+        mx = ((e.touches[0].clientX - r.left) / r.width - 0.5) * 2;
+        my = ((e.touches[0].clientY - r.top) / r.height - 0.5) * 2;
+      }, { passive: true });
+
+      window.addEventListener('resize', () => {
+        const nw = container.clientWidth, nh = container.clientHeight;
+        if (!nw || !nh) return;
+        camera.aspect = nw / nh;
+        camera.updateProjectionMatrix();
+        renderer.setSize(nw, nh);
+      });
+
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const t = clock.getElapsedTime();
+        logoGroup.position.y = Math.sin(t * 1.4) * 0.16;
+        logoGroup.rotation.y += 0.008 + mx * 0.015;
+        logoGroup.rotation.x += (my * 0.22 - logoGroup.rotation.x) * 0.05;
+        orbitRing1.rotation.z = t * 0.45;
+        orbitRing2.rotation.x = -t * 0.32;
+        spheresGroup.rotation.y = Math.sin(t * 0.7) * 0.25;
+        particles.rotation.y -= 0.0018;
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+
+    // =========================================================================
+    // 3. 3D RING CAROUSEL & PRODUCTS GRID
+    // =========================================================================
+    let carouselAngle = 0, autoplayTimer = null, isAutoplaying = true;
+
+    function renderCarousel() {
+      const ring = document.getElementById('carousel-ring');
+      const items = state.products.slice(0, 8);
+      if (!items.length) { ring.innerHTML = ''; return; }
+      const step = 360 / items.length;
+      const radius = window.innerWidth < 768 ? 275 : 390;
+
+      ring.innerHTML = items.map((p, i) => `
+        <div class="carousel-item cursor-pointer group" onclick="openProductModal('${p.id}')" style="transform: rotateY(${i * step}deg) translateZ(${radius}px);">
+          <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.src='https://placehold.co/400x520/F3F4F6/D4AF37?text=HI+KIDS'" />
+          <div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/85 via-black/45 to-transparent text-white">
+            <span class="inline-block px-2 py-0.5 rounded-full bg-crimson-500 text-[10px] font-bold mb-1">${CATEGORY_LABELS[p.category] || p.category}</span>
+            <h4 class="font-extrabold text-sm leading-snug truncate">${p.name}</h4>
+            <div class="text-gold-300 font-black text-sm mt-0.5">${formatPrice(p.price)}</div>
+          </div>
+        </div>`).join('');
+      ring.style.transform = `rotateY(${carouselAngle}deg)`;
+    }
+
+    function rotateCarousel(dir) {
+      const count = Math.max(1, Math.min(8, state.products.length));
+      carouselAngle += dir * (360 / count);
+      document.getElementById('carousel-ring').style.transform = `rotateY(${carouselAngle}deg)`;
+    }
+
+    function startAutoplay() {
+      stopAutoplay();
+      isAutoplaying = true;
+      document.getElementById('autoplay-icon').className = 'ph-fill ph-pause text-crimson-500 text-base';
+      document.getElementById('autoplay-text').textContent = 'إيقاف الدوران';
+      autoplayTimer = setInterval(() => rotateCarousel(-1), 3600);
+    }
+    function stopAutoplay() {
+      if (autoplayTimer) clearInterval(autoplayTimer);
+      isAutoplaying = false;
+      document.getElementById('autoplay-icon').className = 'ph-fill ph-play text-crimson-500 text-base';
+      document.getElementById('autoplay-text').textContent = 'تشغيل الدوران';
+    }
+
+    document.getElementById('carousel-prev').addEventListener('click', () => { stopAutoplay(); rotateCarousel(1); });
+    document.getElementById('carousel-next').addEventListener('click', () => { stopAutoplay(); rotateCarousel(-1); });
+    document.getElementById('carousel-autoplay').addEventListener('click', () => isAutoplaying ? stopAutoplay() : startAutoplay());
+
+    const cRing = document.getElementById('carousel-ring');
+    let cDrag = false, cStartX = 0, cStartAngle = 0;
+    cRing.addEventListener('mousedown', (e) => { cDrag = true; cStartX = e.clientX; cStartAngle = carouselAngle; cRing.classList.add('dragging'); stopAutoplay(); });
+    window.addEventListener('mousemove', (e) => { if (!cDrag) return; carouselAngle = cStartAngle + (e.clientX - cStartX) * 0.25; cRing.style.transform = `rotateY(${carouselAngle}deg)`; });
+    window.addEventListener('mouseup', () => { cDrag = false; cRing.classList.remove('dragging'); });
+    cRing.addEventListener('touchstart', (e) => { cDrag = true; cStartX = e.touches[0].clientX; cStartAngle = carouselAngle; cRing.classList.add('dragging'); stopAutoplay(); }, { passive: true });
+    window.addEventListener('touchmove', (e) => { if (!cDrag) return; carouselAngle = cStartAngle + (e.touches[0].clientX - cStartX) * 0.28; cRing.style.transform = `rotateY(${carouselAngle}deg)`; }, { passive: true });
+    window.addEventListener('touchend', () => { cDrag = false; cRing.classList.remove('dragging'); });
+
+    function renderProductsGrid(filter = currentFilter) {
+      currentFilter = filter;
+      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const filtered = state.products.filter((p) => {
+        const matchCat = filter === 'all' || p.category === filter;
+        const matchQ = !q || p.name.toLowerCase().includes(q) || (p.desc || '').toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      const grid = document.getElementById('products-grid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full py-16 text-center text-zinc-500 font-bold">لا توجد منتجات مطابقة لبحثك.</div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map((p) => `
+        <article class="product-card rounded-3xl overflow-hidden cursor-pointer flex flex-col" onclick="openProductModal('${p.id}')" onmousemove="tiltCard(event, this)" onmouseleave="resetTilt(this)">
+          <div class="relative aspect-[4/4.4] overflow-hidden bg-[#F3F4F6]">
+            <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105" onerror="this.src='https://placehold.co/400x480/F3F4F6/D4AF37?text=HI+KIDS'" />
+            <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-white/95 text-crimson-600 text-[11px] font-extrabold shadow-sm border border-crimson-500/20">${CATEGORY_LABELS[p.category] || p.category}</span>
+            <span class="absolute top-3 left-3 px-2 py-1 rounded-full bg-white/95 text-gold-700 text-[11px] font-bold shadow-sm flex items-center gap-1"><i class="ph-fill ph-star"></i> ${p.rating || 4.9}</span>
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="font-extrabold text-base text-ink leading-snug mb-1">${p.name}</h3>
+              <p class="text-xs text-zinc-500 line-clamp-2">${p.desc || ''}</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-zinc-100">
+              <span class="text-lg font-black gold-gradient-text">${formatPrice(p.price)}</span>
+              <button type="button" onclick="event.stopPropagation(); quickAddToCart('${p.id}')" class="px-3.5 py-2 rounded-xl red-gold-btn text-xs font-extrabold flex items-center gap-1.5">
+                <i class="ph-bold ph-plus"></i><span>للسلة</span>
+              </button>
+            </div>
+          </div>
+        </article>`).join('');
+    }
+
+    window.tiltCard = function (e, el) {
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      el.style.transform = `perspective(900px) rotateX(${-y * 6}deg) rotateY(${x * 6}deg) translateY(-4px)`;
+    };
+    window.resetTilt = function (el) { el.style.transform = ''; };
+
+    document.querySelectorAll('#category-filters .filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#category-filters .filter-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderProductsGrid(btn.dataset.category);
+      });
+    });
+    document.getElementById('search-input').addEventListener('input', () => renderProductsGrid(currentFilter));
+
+    // =========================================================================
+    // 4. PRODUCT 3D VIEWER MODAL
+    // =========================================================================
+    const productModal = document.getElementById('product-modal');
+    let activeProduct = null, activeColor = null, activeSize = null, modalQty = 1;
+    let viewerMode = 'photo3d', mAnim = null, mGarment = null, mSpot = null, mCamera = null;
+    let mZoom = 1, mRotX = 0, mRotY = 0, vDrag = false, vX = 0, vY = 0;
+
+    window.openProductModal = function (id) {
+      const p = state.products.find((x) => x.id === id);
+      if (!p) return;
+      activeProduct = p;
+      activeColor = (p.colors && p.colors[0]) || { name: 'أحمر قرمزي', hex: '#DC2626' };
+      activeSize = (p.sizes && p.sizes[0]) || 'Standard';
+      modalQty = 1; mZoom = 1; mRotX = 0; mRotY = 0; viewerMode = 'photo3d';
+
+      document.getElementById('modal-category').textContent = CATEGORY_LABELS[p.category] || p.category;
+      document.getElementById('modal-rating').textContent = p.rating || 4.9;
+      document.getElementById('modal-title').textContent = p.name;
+      document.getElementById('modal-price').textContent = formatPrice(p.price);
+      document.getElementById('modal-desc').textContent = p.desc || '';
+      document.getElementById('modal-qty').textContent = '1';
+      document.getElementById('modal-selected-color-name').textContent = activeColor.name;
+      document.getElementById('viewer-mode-label').textContent = 'عرض مجسم 3D';
+
+      document.getElementById('modal-colors').innerHTML = (p.colors || [activeColor]).map((c, idx) => `
+        <button type="button" onclick="selectModalColor(${idx})" title="${c.name}" class="w-8 h-8 rounded-full border-2 transition-all ${idx === 0 ? 'border-gold-500 scale-110 shadow-md' : 'border-zinc-200'}" style="background:${c.hex}"></button>`).join('');
+
+      document.getElementById('modal-sizes').innerHTML = (p.sizes || ['Standard']).map((s, idx) => `
+        <button type="button" onclick="selectModalSize('${s}', this)" class="px-4 py-2 rounded-xl border text-xs font-bold transition-all ${idx === 0 ? 'border-gold-500 bg-gold-500/15 text-gold-700' : 'border-zinc-200 bg-[#F8F9FA] text-ink'}">${s}</button>`).join('');
+
+      productModal.classList.remove('hidden');
+      productModal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      requestAnimationFrame(() => renderViewerStage());
+    };
+
+    window.closeProductModal = function () {
+      productModal.classList.add('hidden');
+      productModal.classList.remove('flex');
+      document.body.style.overflow = '';
+      if (mAnim) cancelAnimationFrame(mAnim);
+    };
+
+    window.changeModalQty = function (d) { modalQty = Math.max(1, modalQty + d); document.getElementById('modal-qty').textContent = modalQty; };
+
+    window.selectModalColor = function (i) {
+      activeColor = activeProduct.colors[i];
+      document.getElementById('modal-selected-color-name').textContent = activeColor.name;
+      document.querySelectorAll('#modal-colors button').forEach((b, idx) => {
+        b.classList.toggle('border-gold-500', idx === i);
+        b.classList.toggle('scale-110', idx === i);
+        b.classList.toggle('border-zinc-200', idx !== i);
+      });
+      const tint = document.getElementById('css3d-tint');
+      if (tint) tint.style.borderColor = activeColor.hex;
+      if (mGarment && mGarment.userData.matMain) mGarment.userData.matMain.color.set(activeColor.hex);
+      if (mSpot) mSpot.color.set(activeColor.hex);
+    };
+
+    window.selectModalSize = function (s, btn) {
+      activeSize = s;
+      document.querySelectorAll('#modal-sizes button').forEach((b) => { b.className = 'px-4 py-2 rounded-xl border text-xs font-bold border-zinc-200 bg-[#F8F9FA] text-ink'; });
+      btn.className = 'px-4 py-2 rounded-xl border text-xs font-bold border-gold-500 bg-gold-500/15 text-gold-700';
+    };
+
+    window.orderProductViaWhatsApp = function () {
+      if (!activeProduct) return;
+      const total = activeProduct.price * modalQty;
+      const msg = [
+        `طلب منتج من *${state.settings.storeName}*`,
+        `--------------------------`,
+        `المنتج: ${activeProduct.name}`,
+        `القسم: ${CATEGORY_LABELS[activeProduct.category] || activeProduct.category}`,
+        `اللون: ${activeColor?.name || '-'}`,
+        `المقاس: ${activeSize || '-'}`,
+        `الكمية: ${modalQty}`,
+        `سعر القطعة: ${formatPrice(activeProduct.price)}`,
+        `الإجمالي: *${formatPrice(total)}*`,
+      ].join('\n');
+      openWhatsAppChat(msg);
+    };
+
+    window.toggleViewerMode = function () {
+      viewerMode = viewerMode === 'photo3d' ? 'three' : 'photo3d';
+      document.getElementById('viewer-mode-label').textContent = viewerMode === 'photo3d' ? 'عرض مجسم 3D' : 'عرض صورة 360°';
+      renderViewerStage();
+    };
+
+    function renderViewerStage() {
+      const vp = document.getElementById('modal-3d-viewport');
+      if (mAnim) cancelAnimationFrame(mAnim);
+      vp.innerHTML = '';
+
+      if (viewerMode === 'photo3d' || typeof THREE === 'undefined') {
+        vp.innerHTML = `
+          <div class="css3d-stage w-full h-full flex items-center justify-center p-6">
+            <div id="css3d-card" class="css3d-card relative w-60 h-80 sm:w-72 sm:h-96 rounded-3xl">
+              <div id="css3d-tint" class="css3d-face absolute inset-0 rounded-3xl overflow-hidden border-4 shadow-2xl" style="border-color:${activeColor.hex}">
+                <img src="${activeProduct.image}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/400x520/F3F4F6/D4AF37?text=HI+KIDS'" />
+                <div class="absolute bottom-0 inset-x-0 p-3 bg-gradient-to-t from-black/80 to-transparent text-center text-xs font-bold text-gold-300">اسحب للتدوير 360°</div>
+              </div>
+              <div class="css3d-face css3d-back absolute inset-0 rounded-3xl overflow-hidden border-4 border-gold-500 bg-white flex flex-col items-center justify-center p-6 text-center shadow-2xl">
+                <i class="ph-duotone ph-crown text-gold-500 text-5xl mb-3"></i>
+                <h4 class="font-black text-lg text-ink mb-2">${activeProduct.name}</h4>
+                <p class="text-xs text-zinc-600 mb-3">${activeProduct.desc || ''}</p>
+                <span class="px-3 py-1 rounded-full bg-crimson-500/10 border border-gold-500/50 text-gold-700 text-xs font-bold">${formatPrice(activeProduct.price)}</span>
+              </div>
+            </div>
+          </div>`;
+        updateCss3dTransform();
+      } else {
+        const w = vp.clientWidth || 480, h = vp.clientHeight || 420;
+        const scene = new THREE.Scene();
+        mCamera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+        mCamera.position.set(0, 0.4, 5.4);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(w, h);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        vp.appendChild(renderer.domElement);
+
+        scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+        const key = new THREE.DirectionalLight(0xfff1cc, 1.35); key.position.set(4, 5, 5);
+        mSpot = new THREE.PointLight(new THREE.Color(activeColor.hex), 2.5, 18); mSpot.position.set(-4, 2, -2);
+        scene.add(key, mSpot);
+
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.55, 0.16, 48), new THREE.MeshStandardMaterial({ color: 0xE5E7EB, metalness: 0.35, roughness: 0.35 }));
+        base.position.y = -1.6; scene.add(base);
+        mGarment = buildGarment3D(activeProduct.modelType || 'jacket', activeColor.hex);
+        scene.add(mGarment);
+
+        function animate() {
+          mAnim = requestAnimationFrame(animate);
+          if (!vDrag && mGarment) mGarment.rotation.y += 0.008;
+          renderer.render(scene, mCamera);
+        }
+        animate();
+      }
+    }
+
+    function updateCss3dTransform() {
+      const card = document.getElementById('css3d-card');
+      if (card) card.style.transform = `scale(${mZoom}) rotateX(${mRotX}deg) rotateY(${mRotY}deg)`;
+    }
+
+    const vpEl = document.getElementById('modal-3d-viewport');
+    vpEl.addEventListener('mousedown', (e) => { vDrag = true; vX = e.clientX; vY = e.clientY; });
+    window.addEventListener('mousemove', (e) => {
+      if (!vDrag) return;
+      const dx = e.clientX - vX, dy = e.clientY - vY;
+      vX = e.clientX; vY = e.clientY;
+      if (viewerMode === 'photo3d') { mRotY += dx * 0.7; mRotX = Math.max(-35, Math.min(35, mRotX - dy * 0.4)); updateCss3dTransform(); }
+      else if (mGarment) { mGarment.rotation.y += dx * 0.015; mGarment.rotation.x = Math.max(-0.5, Math.min(0.5, mGarment.rotation.x + dy * 0.01)); }
+    });
+    window.addEventListener('mouseup', () => { vDrag = false; });
+    vpEl.addEventListener('touchstart', (e) => { vDrag = true; vX = e.touches[0].clientX; vY = e.touches[0].clientY; }, { passive: true });
+    vpEl.addEventListener('touchmove', (e) => {
+      if (!vDrag) return;
+      const dx = e.touches[0].clientX - vX, dy = e.touches[0].clientY - vY;
+      vX = e.touches[0].clientX; vY = e.touches[0].clientY;
+      if (viewerMode === 'photo3d') { mRotY += dx * 0.8; mRotX = Math.max(-35, Math.min(35, mRotX - dy * 0.4)); updateCss3dTransform(); }
+      else if (mGarment) { mGarment.rotation.y += dx * 0.015; }
+    }, { passive: true });
+    window.addEventListener('touchend', () => { vDrag = false; });
+
+    document.getElementById('zoom-in-btn').addEventListener('click', () => { mZoom = Math.min(1.5, mZoom + 0.15); updateCss3dTransform(); if (mCamera) mCamera.position.z = Math.max(3, mCamera.position.z - 0.5); });
+    document.getElementById('zoom-out-btn').addEventListener('click', () => { mZoom = Math.max(0.7, mZoom - 0.15); updateCss3dTransform(); if (mCamera) mCamera.position.z = Math.min(8, mCamera.position.z + 0.5); });
+    document.getElementById('reset-view-btn').addEventListener('click', () => { mZoom = 1; mRotX = 0; mRotY = 0; updateCss3dTransform(); if (mCamera && mGarment) { mCamera.position.set(0, 0.4, 5.4); mGarment.rotation.set(0, 0, 0); } });
+
+    productModal.addEventListener('click', (e) => { if (e.target === productModal) closeProductModal(); });
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeProductModal(); });
+
+    // =========================================================================
+    // 5. CART & WHATSAPP CHECKOUT
+    // =========================================================================
+    const cartDrawer = document.getElementById('cart-drawer');
+    const cartBackdrop = document.getElementById('cart-backdrop');
+    const cartItemsEl = document.getElementById('cart-items-container');
+    const checkoutForm = document.getElementById('checkout-form');
+    const cartFooter = document.getElementById('cart-footer');
+
+    function openCart() { cartBackdrop.classList.remove('hidden'); requestAnimationFrame(() => { cartBackdrop.classList.remove('opacity-0'); cartDrawer.classList.remove('-translate-x-full'); }); }
+    function closeCart() { cartBackdrop.classList.add('opacity-0'); cartDrawer.classList.add('-translate-x-full'); setTimeout(() => cartBackdrop.classList.add('hidden'), 300); }
+
+    window.quickAddToCart = function (id) {
+      const p = state.products.find((x) => x.id === id); if (!p) return;
+      addCartItem(p, (p.colors && p.colors[0]) || { name: 'أسود', hex: '#0A0A0A' }, (p.sizes && p.sizes[0]) || 'M', 1);
+    };
+
+    function addCartItem(p, color, size, qty) {
+      const ex = state.cart.find((i) => i.id === p.id && i.colorHex === color.hex && i.size === size);
+      if (ex) ex.qty += qty;
+      else state.cart.push({ id: p.id, name: p.name, price: p.price, image: p.image, colorName: color.name, colorHex: color.hex, size, qty });
+      saveState(); renderCart();
+      showToast(`تمت إضافة "${p.name}" للسلة`, 'success');
+    }
+
+    document.getElementById('modal-add-to-cart').addEventListener('click', () => {
+      if (!activeProduct) return;
+      addCartItem(activeProduct, activeColor, activeSize, modalQty);
+      closeProductModal();
+      openCart();
+    });
+
+    function renderCart() {
+      const count = state.cart.reduce((s, i) => s + i.qty, 0);
+      const total = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      document.getElementById('cart-badge').textContent = count;
+      document.getElementById('drawer-count').textContent = count;
+      document.getElementById('cart-subtotal').textContent = formatPrice(total);
+      document.getElementById('cart-total').textContent = formatPrice(total);
+      document.getElementById('proceed-checkout-btn').disabled = state.cart.length === 0;
+      cartItemsEl.innerHTML = state.cart.length ? state.cart.map((item, idx) => `
+        <div class="p-3 rounded-2xl bg-[#F8F9FA] border border-zinc-200 flex gap-3 items-center">
+          <img src="${item.image}" class="w-14 h-16 rounded-xl object-cover shrink-0" />
+          <div class="flex-1 min-w-0">
+            <h4 class="text-sm font-extrabold text-ink truncate">${item.name}</h4>
+            <div class="text-[11px] text-zinc-500">${item.colorName} • ${item.size}</div>
+            <div class="flex items-center justify-between mt-1.5">
+              <span class="text-sm font-black text-gold-700">${formatPrice(item.price * item.qty)}</span>
+              <div class="flex items-center gap-1 bg-white border border-zinc-200 rounded-lg px-1 text-ink">
+                <button onclick="updateCartQty(${idx},-1)" class="w-6 h-6">-</button><span class="text-xs font-bold">${item.qty}</span><button onclick="updateCartQty(${idx},1)" class="w-6 h-6">+</button>
+              </div>
+            </div>
+          </div>
+          <button onclick="state.cart.splice(${idx},1);saveState();renderCart();" class="text-zinc-400 hover:text-crimson-500"><i class="ph-bold ph-trash"></i></button>
+        </div>`).join('') : `<div class="py-12 text-center text-zinc-500 font-bold">السلة فارغة حالياً</div>`;
+    }
+    window.updateCartQty = function (i, d) { state.cart[i].qty += d; if (state.cart[i].qty <= 0) state.cart.splice(i, 1); saveState(); renderCart(); };
+
+    document.getElementById('open-cart-btn').addEventListener('click', openCart);
+    document.getElementById('close-cart-btn').addEventListener('click', closeCart);
+    cartBackdrop.addEventListener('click', closeCart);
+    document.getElementById('proceed-checkout-btn').addEventListener('click', () => { cartItemsEl.classList.add('hidden'); cartFooter.classList.add('hidden'); checkoutForm.classList.remove('hidden'); checkoutForm.classList.add('flex'); });
+    document.getElementById('back-to-cart-btn').addEventListener('click', () => { checkoutForm.classList.add('hidden'); checkoutForm.classList.remove('flex'); cartItemsEl.classList.remove('hidden'); cartFooter.classList.remove('hidden'); });
+
+    checkoutForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const order = {
+        id: 'ORD-' + Date.now().toString().slice(-5),
+        date: new Date().toLocaleString('ar-YE'),
+        status: 'قيد المراجعة',
+        customer: document.getElementById('checkout-name').value.trim(),
+        phone: document.getElementById('checkout-phone').value.trim(),
+        address: document.getElementById('checkout-address').value.trim(),
+        notes: document.getElementById('checkout-notes').value.trim(),
+        items: [...state.cart],
+        total: state.cart.reduce((s, i) => s + i.price * i.qty, 0),
+      };
+      state.orders.unshift(order);
+      state.cart = [];
+      saveState(); renderCart(); renderAdminOrders();
+
+      const itemsLines = order.items.map((i, idx) =>
+        `${idx + 1}. ${i.name} (${i.colorName} - ${i.size}) × ${i.qty} = ${formatPrice(i.price * i.qty)}`
+      ).join('\n');
+
+      const waMessage = [
+        `طلب جديد *${order.id}* من *${state.settings.storeName}*`,
+        `--------------------------`,
+        `العميل: ${order.customer}`,
+        `الهاتف: ${order.phone}`,
+        `العنوان: ${order.address}`,
+        order.notes ? `ملاحظات: ${order.notes}` : '',
+        `--------------------------`,
+        `*المنتجات:*`,
+        itemsLines,
+        `--------------------------`,
+        `*الإجمالي النهائي: ${formatPrice(order.total)}*`,
+      ].filter(Boolean).join('\n');
+
+      checkoutForm.reset();
+      checkoutForm.classList.add('hidden');
+      cartItemsEl.classList.remove('hidden');
+      cartFooter.classList.remove('hidden');
+      closeCart();
+      showToast(`تم حفظ الطلب ${order.id} وجاري فتح واتساب`, 'success');
+      openWhatsAppChat(waMessage);
+    });
+
+    // =========================================================================
+    // 6. ADMIN PANEL (PIN: 1234)
+    // =========================================================================
+    const adminModal = document.getElementById('admin-modal');
+    let isAdminUnlocked = false;
+    document.getElementById('open-admin-btn').addEventListener('click', () => { adminModal.classList.remove('hidden'); adminModal.classList.add('flex'); if (isAdminUnlocked) populateAdminUI(); });
+    document.getElementById('close-admin-btn').addEventListener('click', () => { adminModal.classList.add('hidden'); adminModal.classList.remove('flex'); });
+
+    document.getElementById('admin-pin-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (document.getElementById('admin-pin-input').value.trim() === (state.settings.adminPin || '1234')) {
+        isAdminUnlocked = true;
+        document.getElementById('admin-pin-error').classList.add('hidden');
+        document.getElementById('admin-pin-gate').classList.add('hidden');
+        document.getElementById('admin-workspace').classList.remove('hidden');
+        document.getElementById('admin-workspace').classList.add('flex');
+        populateAdminUI();
+      } else document.getElementById('admin-pin-error').classList.remove('hidden');
+    });
+
+    document.querySelectorAll('.admin-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.admin-tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['identity', 'products', 'orders', 'backup'].forEach((t) => document.getElementById(`admin-tab-${t}`).classList.toggle('hidden', t !== btn.dataset.tab));
+      });
+    });
+
+    function populateAdminUI() {
+      document.getElementById('id-store-name').value = state.settings.storeName;
+      document.getElementById('id-store-tagline').value = state.settings.tagline;
+      document.getElementById('id-currency').value = state.settings.currency;
+      document.getElementById('id-logo-url').value = state.settings.logoUrl || '';
+      document.getElementById('id-admin-pin').value = state.settings.adminPin || '1234';
+      document.getElementById('id-whatsapp-number').value = state.settings.whatsappNumber || '';
+      document.getElementById('id-color-red').value = state.settings.accentRed;
+      document.getElementById('id-color-gold').value = state.settings.accentGold;
+      renderAdminProductsTable();
+      renderAdminOrders();
+    }
+
+    function renderAdminProductsTable() {
+      document.getElementById('admin-products-tbody').innerHTML = state.products.map((p) => `
+        <tr>
+          <td class="p-3 flex items-center gap-2"><img src="${p.image}" class="w-9 h-10 rounded object-cover" /><span class="font-bold text-ink">${p.name}</span></td>
+          <td class="p-3 text-zinc-600">${CATEGORY_LABELS[p.category] || p.category}</td>
+          <td class="p-3 font-bold text-gold-700">${formatPrice(p.price)}</td>
+          <td class="p-3 text-center">
+            <button onclick="editProductAdmin('${p.id}')" class="px-2.5 py-1 rounded bg-gold-500/15 text-gold-700 text-xs font-bold ml-1">تعديل</button>
+            <button onclick="deleteProductAdmin('${p.id}')" class="px-2.5 py-1 rounded bg-crimson-500/15 text-crimson-600 text-xs font-bold">حذف</button>
+          </td>
+        </tr>`).join('');
+    }
+
+    function renderAdminOrders() {
+      const wrap = document.getElementById('admin-orders-list');
+      wrap.innerHTML = state.orders.length ? state.orders.map((o, idx) => `
+        <div class="p-4 rounded-xl bg-[#F8F9FA] border border-zinc-200 text-xs space-y-2 text-ink">
+          <div class="flex flex-wrap justify-between gap-2"><span class="font-black text-gold-700">${o.id} — ${o.customer}</span><span class="text-zinc-500">${o.date}</span></div>
+          <div>الهاتف: <span dir="ltr">${o.phone}</span> | العنوان: ${o.address}</div>
+          ${o.notes ? `<div class="text-zinc-600">ملاحظات: ${o.notes}</div>` : ''}
+          <div>المنتجات: ${o.items.map((i) => `${i.name} (×${i.qty})`).join('، ')}</div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-200">
+            <span class="font-black text-ink">الإجمالي: <span class="text-crimson-600">${formatPrice(o.total)}</span></span>
+            <div class="flex items-center gap-2">
+              <select onchange="state.orders[${idx}].status=this.value;saveState();showToast('تم تحديث حالة الطلب');" class="bg-white border border-zinc-300 rounded-lg px-2 py-1 text-gold-700 font-bold">
+                ${ORDER_STATUSES.map((st) => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+              <button onclick="state.orders.splice(${idx},1);saveState();renderAdminOrders();showToast('تم حذف الطلب');" class="px-2 py-1 rounded-lg bg-crimson-500/15 text-crimson-600 font-bold">حذف</button>
+            </div>
+          </div>
+        </div>`).join('') : `<p class="text-sm text-zinc-500">لا توجد طلبات واردة حتى الآن.</p>`;
+    }
+
+    document.getElementById('prod-image-file').addEventListener('change', (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = (ev) => document.getElementById('prod-image').value = ev.target.result; r.readAsDataURL(f); });
+    document.getElementById('id-logo-file').addEventListener('change', (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = (ev) => document.getElementById('id-logo-url').value = ev.target.result; r.readAsDataURL(f); });
+
+    document.getElementById('admin-product-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('prod-edit-id').value;
+      const data = {
+        id: editId || 'hk-' + Date.now(),
+        name: document.getElementById('prod-name').value.trim(),
+        category: document.getElementById('prod-category').value,
+        price: Number(document.getElementById('prod-price').value),
+        modelType: document.getElementById('prod-model').value,
+        image: document.getElementById('prod-image').value.trim() || 'https://placehold.co/400x500/F3F4F6/D4AF37?text=HI+KIDS',
+        sizes: document.getElementById('prod-sizes').value.split(',').map((s) => s.trim()).filter(Boolean),
+        desc: document.getElementById('prod-desc').value.trim(),
+        rating: 4.9,
+        colors: [{ name: 'أحمر قرمزي', hex: state.settings.accentRed }, { name: 'أسود', hex: '#0A0A0A' }, { name: 'أبيض', hex: '#F3F4F6' }, { name: 'ذهبي', hex: state.settings.accentGold }],
+      };
+      if (editId) { const i = state.products.findIndex((p) => p.id === editId); if (i !== -1) state.products[i] = data; }
+      else state.products.unshift(data);
+      saveState(); e.target.reset();
+      document.getElementById('prod-edit-id').value = '';
+      document.getElementById('cancel-edit-product-btn').classList.add('hidden');
+      renderAdminProductsTable(); renderProductsGrid(currentFilter); renderCarousel();
+      showToast('تم حفظ المنتج بنجاح', 'success');
+    });
+
+    document.getElementById('cancel-edit-product-btn').addEventListener('click', () => {
+      document.getElementById('admin-product-form').reset();
+      document.getElementById('prod-edit-id').value = '';
+      document.getElementById('cancel-edit-product-btn').classList.add('hidden');
+    });
+
+    window.editProductAdmin = function (id) {
+      const p = state.products.find((x) => x.id === id); if (!p) return;
+      document.getElementById('prod-edit-id').value = p.id;
+      document.getElementById('prod-name').value = p.name;
+      document.getElementById('prod-category').value = p.category;
+      document.getElementById('prod-price').value = p.price;
+      document.getElementById('prod-model').value = p.modelType || 'jacket';
+      document.getElementById('prod-image').value = p.image;
+      document.getElementById('prod-sizes').value = (p.sizes || []).join(',');
+      document.getElementById('prod-desc').value = p.desc || '';
+      document.getElementById('cancel-edit-product-btn').classList.remove('hidden');
+    };
+
+    window.deleteProductAdmin = function (id) {
+      state.products = state.products.filter((x) => x.id !== id);
+      saveState(); renderAdminProductsTable(); renderProductsGrid(currentFilter); renderCarousel();
+      showToast('تم حذف المنتج');
+    };
+
+    document.getElementById('admin-identity-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.settings.storeName = document.getElementById('id-store-name').value.trim();
+      state.settings.tagline = document.getElementById('id-store-tagline').value.trim();
+      state.settings.currency = document.getElementById('id-currency').value;
+      state.settings.logoUrl = document.getElementById('id-logo-url').value.trim();
+      state.settings.adminPin = document.getElementById('id-admin-pin').value.trim() || '1234';
+      state.settings.whatsappNumber = document.getElementById('id-whatsapp-number').value.trim();
+      state.settings.accentRed = document.getElementById('id-color-red').value;
+      state.settings.accentGold = document.getElementById('id-color-gold').value;
+      saveState(); applyBrandIdentity(); renderProductsGrid(currentFilter); renderCarousel(); renderCart(); renderAdminProductsTable();
+      if (typeof heroLogoUpdateFn === 'function') heroLogoUpdateFn(state.settings.logoUrl);
+      showToast('تم حفظ الهوية البصرية والشعار 3D ورقم الواتساب', 'success');
+    });
+
+    document.getElementById('export-data-btn').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      a.download = 'hikids-backup.json';
+      a.click();
+    });
+
+    document.getElementById('import-data-file').addEventListener('change', (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        try {
+          const p = JSON.parse(ev.target.result);
+          if (p.settings) state.settings = { ...DEFAULT_SETTINGS, ...p.settings };
+          if (Array.isArray(p.products)) state.products = p.products;
+          if (Array.isArray(p.orders)) state.orders = p.orders;
+          saveState(); applyBrandIdentity(); populateAdminUI(); renderProductsGrid('all'); renderCarousel(); renderCart();
+          if (typeof heroLogoUpdateFn === 'function') heroLogoUpdateFn(state.settings.logoUrl);
+          showToast('تم استيراد البيانات بنجاح', 'success');
+        } catch { showToast('ملف JSON غير صالح', 'error'); }
+      };
+      r.readAsText(f);
+    });
+
+    document.getElementById('reset-defaults-btn').addEventListener('click', () => {
+      state = { settings: { ...DEFAULT_SETTINGS }, products: [...DEFAULT_PRODUCTS], orders: [], cart: [] };
+      saveState(); applyBrandIdentity(); populateAdminUI(); renderProductsGrid('all'); renderCarousel(); renderCart();
+      if (typeof heroLogoUpdateFn === 'function') heroLogoUpdateFn('');
+      showToast('تمت استعادة الإعدادات الافتراضية');
+    });
+
+    // =========================================================================
+    // 7. BOOT
+    // =========================================================================
+    window.addEventListener('load', () => {
+      loadState();
+      applyBrandIdentity();
+      initHero3D();
+      renderCarousel();
+      startAutoplay();
+      renderProductsGrid('all');
+      renderCart();
+      setTimeout(() => document.getElementById('preloader').classList.add('hidden-loader'), 400);
+    });
+  </script>
+</body>
+</html>
